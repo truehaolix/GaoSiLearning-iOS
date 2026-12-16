@@ -100,6 +100,7 @@ jobs:
           curl --fail --silent --show-error --retry 5 --retry-connrefused http://127.0.0.1:48194/__fixture
           xcodebuild -project GaoSiLearning.xcodeproj -scheme PerimeterAcceptance \
             -destination "id=$PERIMETER_SIMULATOR_ID" -derivedDataPath "$PWD/build/simulator" \
+            -only-testing:GaoSiLearningUITests/PerimeterUITests/testPublishedLessonRetestFeedbackAndWithdrawal \
             -parallel-testing-enabled NO -resultBundlePath "$PWD/build/perimeter-simulator.xcresult" \
             test-without-building 2>&1 | tee build/perimeter-simulator.log || {
             test_status=$?
@@ -110,6 +111,22 @@ jobs:
             exit "$test_status"
           }
 
+      - name: Verify the simulator test result
+        run: |
+          xcrun xcresulttool get test-results summary --path "$PWD/build/perimeter-simulator.xcresult" \
+            > build/perimeter-simulator-summary.json
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          result = json.loads(Path("build/perimeter-simulator-summary.json").read_text(encoding="utf8"))
+          if result.get("passedTests") != 1 or result.get("failedTests") != 0:
+              raise SystemExit("Expected the perimeter UI test to execute and pass exactly once")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as summary:
+              summary.write("Perimeter UI test: 1 passed, 0 failed.\n")
+          print("::notice::Perimeter UI test executed once and passed.")
+          PY
+
       - name: Upload simulator test evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -118,4 +135,5 @@ jobs:
           path: |
             build/perimeter-build.log
             build/perimeter-simulator.log
+            build/perimeter-simulator-summary.json
             build/perimeter-simulator.xcresult
