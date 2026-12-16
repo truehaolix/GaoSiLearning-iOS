@@ -66,25 +66,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run the perimeter lesson on an iOS simulator
+      - name: Compile the app and UI test for iOS Simulator
         shell: bash
+        timeout-minutes: 6
         run: |
           mkdir -p build
-          device="$(xcrun simctl list devices available --json | python3 -c '
-          import json, sys
-          devices = json.load(sys.stdin)["devices"].get("com.apple.CoreSimulator.SimRuntime.iOS-18-5", [])
-          phone = next((item for item in devices if item["name"] == "iPhone 16"), None)
-          if phone is None:
-              sys.exit("An available iPhone 16 with iOS 18.5 is required")
-          print(phone["udid"])
-          ')"
+          xcodebuild -project GaoSiLearning.xcodeproj -scheme PerimeterAcceptance \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/build/simulator" \
+            build-for-testing 2>&1 | tee build/perimeter-build.log || {
+            build_status=$?
+            while IFS= read -r line; do
+              line=${line//%/%25}
+              printf '::error::%s\n' "${line//$'\r'/%0D}"
+            done < <(awk '/(^|[[:space:]])error:|The following build commands failed/ { print; if (++count == 12) exit }' build/perimeter-build.log)
+            exit "$build_status"
+          }
+
+      - name: Boot a clean iPhone 16 simulator on iOS 18.5
+        timeout-minutes: 7
+        run: |
+          device="$(xcrun simctl create 'Perimeter acceptance' \
+            com.apple.CoreSimulator.SimDeviceType.iPhone-16 com.apple.CoreSimulator.SimRuntime.iOS-18-5)"
+          echo "PERIMETER_SIMULATOR_ID=$device" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$device" -b
+
+      - name: Run the perimeter lesson on the booted simulator
+        shell: bash
+        timeout-minutes: 6
+        run: |
           python3 GaoSiLearningUITests/perimeter_fixture.py &
           fixture=$!
           trap 'kill "$fixture" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --retry 5 --retry-connrefused http://127.0.0.1:48194/__fixture
           xcodebuild -project GaoSiLearning.xcodeproj -scheme PerimeterAcceptance \
-            -destination "id=$device" -parallel-testing-enabled NO \
-            -resultBundlePath "$PWD/build/perimeter-simulator.xcresult" test 2>&1 | tee build/perimeter-simulator.log || {
+            -destination "id=$PERIMETER_SIMULATOR_ID" -derivedDataPath "$PWD/build/simulator" \
+            -parallel-testing-enabled NO -resultBundlePath "$PWD/build/perimeter-simulator.xcresult" \
+            test-without-building 2>&1 | tee build/perimeter-simulator.log || {
             test_status=$?
             while IFS= read -r line; do
               line=${line//%/%25}
@@ -99,5 +116,6 @@ jobs:
         with:
           name: GaoSiLearning-perimeter-simulator-${{ github.sha }}
           path: |
+            build/perimeter-build.log
             build/perimeter-simulator.log
             build/perimeter-simulator.xcresult
