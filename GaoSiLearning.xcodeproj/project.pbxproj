@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CA0260160000000000000001 /* PerimeterUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0260160000000000000002 /* PerimeterUITests.swift */; };
 		AA0100012C00000100000001 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = BB0100012C00000100000001 /* main.m */; };
 		AA0100022C00000100000001 /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = BB0100022C00000100000001 /* AppDelegate.mm */; };
 		AA0100032C00000100000001 /* SceneDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = BB0100032C00000100000001 /* SceneDelegate.mm */; };
@@ -34,7 +35,19 @@
 		AA0100152C00000100000001 /* Vision.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BB0100152C00000100000001 /* Vision.framework */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		CA0260160000000000000005 /* GaoSiLearning app proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000100002C00000100000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FF0100012C00000100000001;
+			remoteInfo = GaoSiLearning;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		CA0260160000000000000002 /* PerimeterUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaoSiLearningUITests/PerimeterUITests.swift; sourceTree = "<group>"; };
+		CA0260160000000000000003 /* GaoSiLearningUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GaoSiLearningUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CC0100002C00000100000001 /* GaoSiLearning.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GaoSiLearning.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB0100012C00000100000001 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		BB0100022C00000100000001 /* AppDelegate.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = AppDelegate.mm; sourceTree = "<group>"; };
@@ -101,6 +114,7 @@
 		EE0100002C00000100000001 = {
 			isa = PBXGroup;
 			children = (
+				CA0260160000000000000002 /* PerimeterUITests.swift */,
 				EE0100012C00000100000001 /* GaoSiLearning */,
 				EE0100062C00000100000001 /* Frameworks */,
 				EE0100072C00000100000001 /* Products */,
@@ -212,6 +226,7 @@
 			isa = PBXGroup;
 			children = (
 				CC0100002C00000100000001 /* GaoSiLearning.app */,
+				CA0260160000000000000003 /* GaoSiLearningUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -219,6 +234,21 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		CA0260160000000000000004 /* GaoSiLearningUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CA0260160000000000000008 /* UI test build configurations */;
+			buildPhases = (
+				CA0260160000000000000007 /* UI test sources */,
+			);
+			buildRules = ();
+			dependencies = (
+				CA0260160000000000000006 /* GaoSiLearning app dependency */,
+			);
+			name = GaoSiLearningUITests;
+			productName = GaoSiLearningUITests;
+			productReference = CA0260160000000000000003 /* GaoSiLearningUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		FF0100012C00000100000001 /* GaoSiLearning */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = GG0100012C00000100000001 /* Build configuration list for PBXNativeTarget "GaoSiLearning" */;
@@ -245,6 +275,10 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
+					CA0260160000000000000004 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = FF0100012C00000100000001;
+					};
 					FF0100012C00000100000001 = {
 						CreatedOnToolsVersion = 15.0;
 					};
@@ -264,6 +298,7 @@
 			projectRoot = "";
 			targets = (
 				FF0100012C00000100000001 /* GaoSiLearning */,
+				CA0260160000000000000004 /* GaoSiLearningUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -281,6 +316,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		CA0260160000000000000007 /* UI test sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA0260160000000000000001 /* PerimeterUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		HH0100012C00000100000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -311,7 +354,37 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		CA0260160000000000000006 /* GaoSiLearning app dependency */ = {
+			isa = PBXTargetDependency;
+			target = FF0100012C00000100000001 /* GaoSiLearning */;
+			targetProxy = CA0260160000000000000005 /* GaoSiLearning app proxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		CA0260160000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gaosi.learning.wrongbook.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = GaoSiLearning;
+			};
+			name = Debug;
+		};
+		CA026016000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gaosi.learning.wrongbook.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = GaoSiLearning;
+			};
+			name = Release;
+		};
 		KK0100002C00000100000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -413,6 +486,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		CA0260160000000000000008 /* UI test build configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA0260160000000000000009 /* Debug */,
+				CA026016000000000000000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		GG0100002C00000100000001 /* Build configuration list for PBXProject "GaoSiLearning" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

@@ -56,3 +56,48 @@ jobs:
           name: GaoSiLearning-iOS-IPA-${{ github.sha }}
           path: build/GaoSiLearning.ipa
           if-no-files-found: error
+
+  perimeter-simulator:
+    if: github.ref == 'refs/heads/codex/ios-perimeter-acceptance'
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the perimeter lesson on an iOS simulator
+        shell: bash
+        run: |
+          mkdir -p build
+          device="$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"].get("com.apple.CoreSimulator.SimRuntime.iOS-18-5", [])
+          phone = next((item for item in devices if item["name"] == "iPhone 16"), None)
+          if phone is None:
+              sys.exit("An available iPhone 16 with iOS 18.5 is required")
+          print(phone["udid"])
+          ')"
+          python3 GaoSiLearningUITests/perimeter_fixture.py &
+          fixture=$!
+          trap 'kill "$fixture" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 5 --retry-connrefused http://127.0.0.1:48194/__fixture
+          xcodebuild -project GaoSiLearning.xcodeproj -scheme PerimeterAcceptance \
+            -destination "id=$device" -parallel-testing-enabled NO \
+            -resultBundlePath "$PWD/build/perimeter-simulator.xcresult" test 2>&1 | tee build/perimeter-simulator.log || {
+            test_status=$?
+            while IFS= read -r line; do
+              line=${line//%/%25}
+              printf '::error::%s\n' "${line//$'\r'/%0D}"
+            done < <(awk '/(^|[[:space:]])error:|: failed|The following build commands failed/ { print; if (++count == 12) exit }' build/perimeter-simulator.log)
+            exit "$test_status"
+          }
+
+      - name: Upload simulator test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GaoSiLearning-perimeter-simulator-${{ github.sha }}
+          path: |
+            build/perimeter-simulator.log
+            build/perimeter-simulator.xcresult
