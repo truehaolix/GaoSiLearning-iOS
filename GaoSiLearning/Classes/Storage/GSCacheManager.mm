@@ -36,8 +36,10 @@ static NSString * const kDefaultBackend = @"http://112.46.82.154:4174";
 
         NSUserDefaults *ud = [NSUserDefaults standardUserDefaults];
         NSString *bundleBackend = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"GAOSIAPIBaseURL"];
-        if (![bundleBackend isKindOfClass:[NSString class]] ||
-            (![bundleBackend hasPrefix:@"http://"] && ![bundleBackend hasPrefix:@"https://"])) {
+        NSURLComponents *backendURL = [bundleBackend isKindOfClass:[NSString class]]
+            ? [NSURLComponents componentsWithString:bundleBackend] : nil;
+        NSString *scheme = backendURL.scheme.lowercaseString;
+        if (!backendURL.host.length || (![scheme isEqualToString:@"http"] && ![scheme isEqualToString:@"https"])) {
             bundleBackend = kDefaultBackend;
         }
         _backendHost = [ud stringForKey:kKeyBackendHost] ?: bundleBackend;

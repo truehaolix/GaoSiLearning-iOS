@@ -47,7 +47,7 @@ jobs:
               raise SystemExit("GAOSI_REQUIRE_HTTPS requires an HTTPS backend.")
           built_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"GAOSI_API_BASE_URL={address.rstrip('/')}\n")
+              env.write(f"GAOSI_API_BASE_URL={parsed.geturl().rstrip('/')}\n")
               env.write(f"GAOSI_BUILD_COMMIT={os.environ['GITHUB_SHA']}\n")
               env.write(f"GAOSI_BUILT_AT_UTC={built_at}\n")
           PY
