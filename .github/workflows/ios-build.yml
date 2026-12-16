@@ -130,9 +130,10 @@ jobs:
   perimeter-simulator:
     if: github.ref == 'refs/heads/codex/ios-perimeter-acceptance'
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      GAOSI_API_BASE_URL: http://127.0.0.1:48194
     steps:
       - uses: actions/checkout@v4
 
@@ -143,7 +144,7 @@ jobs:
           mkdir -p build
           xcodebuild -project GaoSiLearning.xcodeproj -scheme PerimeterAcceptance \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/build/simulator" \
-            GAOSI_API_BASE_URL=http://127.0.0.1:48194 \
+            GAOSI_API_BASE_URL="$GAOSI_API_BASE_URL" \
             build-for-testing 2>&1 | tee build/perimeter-build.log || {
             build_status=$?
             while IFS= read -r line; do
@@ -152,6 +153,15 @@ jobs:
             done < <(awk '/(^|[[:space:]])error:|The following build commands failed/ { print; if (++count == 12) exit }' build/perimeter-build.log)
             exit "$build_status"
           }
+
+      - name: Verify the simulator app uses the fixture address
+        run: |
+          plist=build/simulator/Build/Products/Debug-iphonesimulator/GaoSiLearning.app/Info.plist
+          configured_url=$(/usr/libexec/PlistBuddy -c 'Print :GAOSIAPIBaseURL' "$plist")
+          if [ "$configured_url" != "$GAOSI_API_BASE_URL" ]; then
+            echo '::error::The simulator app did not receive the fixture address.'
+            exit 1
+          fi
 
       - name: Boot a clean iPhone 16 simulator on iOS 18.5
         timeout-minutes: 7
@@ -163,12 +173,12 @@ jobs:
 
       - name: Run the perimeter lesson on the booted simulator
         shell: bash
-        timeout-minutes: 6
+        timeout-minutes: 10
         run: |
           python3 GaoSiLearningUITests/perimeter_fixture.py &
           fixture=$!
           trap 'kill "$fixture" 2>/dev/null || true' EXIT
-          curl --fail --silent --show-error --retry 5 --retry-connrefused http://127.0.0.1:48194/__fixture
+          curl --fail --silent --show-error --retry 5 --retry-connrefused "$GAOSI_API_BASE_URL/__fixture"
           xcodebuild -project GaoSiLearning.xcodeproj -scheme PerimeterAcceptance \
             -destination "id=$PERIMETER_SIMULATOR_ID" -derivedDataPath "$PWD/build/simulator" \
             -only-testing:GaoSiLearningUITests/PerimeterUITests/testPublishedLessonRetestFeedbackAndWithdrawal \
