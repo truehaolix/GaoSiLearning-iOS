@@ -1,4 +1,5 @@
 #import "GSWrongBookViewController.h"
+#import "GSPerimeterLessonViewController.h"
 #import "GSLoginViewController.h"
 #import "GSQuestionSelectViewController.h"
 #import "GSSimilarQuestionsViewController.h"
@@ -609,6 +610,14 @@
     [alert addAction:[UIAlertAction actionWithTitle:@"🎯 举一反三变式" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
         [self openSimilarQuestionsForQuestion:q];
     }]];
+
+    if ([[GSCacheManager sharedManager].currentUser.role isEqualToString:@"student"]
+        && [q.subject isEqualToString:@"数学"] && [q.knowledgePoint containsString:@"周长"]) {
+        [alert addAction:[UIAlertAction actionWithTitle:@"教师发布的分步图解" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            GSPerimeterLessonViewController *controller = [[GSPerimeterLessonViewController alloc] initWithQuestionId:q.questionId];
+            [self.navigationController pushViewController:controller animated:YES];
+        }]];
+    }
 
     [alert addAction:[UIAlertAction actionWithTitle:@"关闭" style:UIAlertActionStyleCancel handler:nil]];
 

@@ -7,6 +7,7 @@ typedef void(^GSLoginCompletion)(GSUser * _Nullable user, NSString * _Nullable e
 typedef void(^GSQuestionsCompletion)(NSArray<GSWrongQuestion *> * _Nullable questions, NSString * _Nullable error);
 typedef void(^GSBatchUploadCompletion)(BOOL success, NSInteger uploadedCount, NSString * _Nullable error);
 typedef void(^GSSimilarQuestionsCompletion)(NSArray<GSSimilarQuestion *> * _Nullable questions, NSString * _Nullable error);
+typedef void(^GSPerimeterResultCompletion)(NSDictionary * _Nullable result, NSString * _Nullable error);
 FOUNDATION_EXPORT NSNotificationName const GSAuthenticationExpiredNotification;
 
 @interface GSAPIClient : NSObject
@@ -26,6 +27,11 @@ FOUNDATION_EXPORT NSNotificationName const GSAuthenticationExpiredNotification;
 - (void)fetchWrongQuestionsForStudent:(NSString *)studentId
                               subject:(nullable NSString *)subject
                            completion:(GSQuestionsCompletion)completion;
+
+- (void)fetchPerimeterLessonsForQuestion:(NSString *)questionId completion:(GSPerimeterResultCompletion)completion;
+- (void)viewPerimeterLesson:(NSString *)lessonId question:(NSString *)questionId completion:(GSPerimeterResultCompletion)completion;
+- (void)submitPerimeterRetest:(NSString *)lessonId question:(NSString *)questionId answer:(NSString *)answer
+                    reasoning:(NSString *)reasoning completion:(GSPerimeterResultCompletion)completion;
 
 /// 批量提交错题 (自动生成 6 阶段艾宾浩斯复习计划)
 - (void)batchSubmitWrongQuestions:(NSArray<GSWrongQuestion *> *)questions

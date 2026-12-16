@@ -2,18 +2,22 @@ name: Build iOS IPA
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, "codex/ios-perimeter-acceptance" ]
   workflow_dispatch:
 
 jobs:
   build-ipa:
-    runs-on: macos-14
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select Xcode Version
-        run: sudo xcode-select -switch /Applications/Xcode_15.4.app/Contents/Developer
+      - name: Verify Xcode and iOS SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Build Archive
         run: |
@@ -22,7 +26,7 @@ jobs:
                      -scheme GaoSiLearning \
                      -configuration Release \
                      -sdk iphoneos \
-                     -archivePath $PWD/build/GaoSiLearning.xcarchive \
+                     -archivePath "$PWD/build/GaoSiLearning.xcarchive" \
                      CODE_SIGN_IDENTITY="" \
                      CODE_SIGNING_REQUIRED=NO \
                      CODE_SIGNING_ALLOWED=NO \
@@ -40,5 +44,6 @@ jobs:
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GaoSiLearning-iOS-IPA
+          name: GaoSiLearning-iOS-IPA-${{ github.sha }}
           path: build/GaoSiLearning.ipa
+          if-no-files-found: error

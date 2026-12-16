@@ -21,6 +21,7 @@
 		AA01000C2C00000100000001 /* GSCropOverlayView.mm in Sources */ = {isa = PBXBuildFile; fileRef = BB01000C2C00000100000001 /* GSCropOverlayView.mm */; };
 		AA01000D2C00000100000001 /* GSLoginViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = BB01000D2C00000100000001 /* GSLoginViewController.mm */; };
 		AA01000E2C00000100000001 /* GSWrongBookViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = BB01000E2C00000100000001 /* GSWrongBookViewController.mm */; };
+		AA0100212C00000100000001 /* GSPerimeterLessonViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = BB0100212C00000100000001 /* GSPerimeterLessonViewController.mm */; };
 		AA01000F2C00000100000001 /* GSQuestionSelectViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = BB01000F2C00000100000001 /* GSQuestionSelectViewController.mm */; };
 		AA0100102C00000100000001 /* GSRecordDialogViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = BB0100102C00000100000001 /* GSRecordDialogViewController.mm */; };
 		AA0100112C00000100000001 /* GSSimilarQuestionsViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = BB0100112C00000100000001 /* GSSimilarQuestionsViewController.mm */; };
@@ -64,6 +65,8 @@
 		BB01000D2C00000100000002 /* GSLoginViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GSLoginViewController.h; sourceTree = "<group>"; };
 		BB01000E2C00000100000001 /* GSWrongBookViewController.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GSWrongBookViewController.mm; sourceTree = "<group>"; };
 		BB01000E2C00000100000002 /* GSWrongBookViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GSWrongBookViewController.h; sourceTree = "<group>"; };
+		BB0100212C00000100000001 /* GSPerimeterLessonViewController.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GSPerimeterLessonViewController.mm; sourceTree = "<group>"; };
+		BB0100212C00000100000002 /* GSPerimeterLessonViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GSPerimeterLessonViewController.h; sourceTree = "<group>"; };
 		BB01000F2C00000100000001 /* GSQuestionSelectViewController.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GSQuestionSelectViewController.mm; sourceTree = "<group>"; };
 		BB01000F2C00000100000002 /* GSQuestionSelectViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GSQuestionSelectViewController.h; sourceTree = "<group>"; };
 		BB0100102C00000100000001 /* GSRecordDialogViewController.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = GSRecordDialogViewController.mm; sourceTree = "<group>"; };
@@ -180,6 +183,8 @@
 				BB01000D2C00000100000001 /* GSLoginViewController.mm */,
 				BB01000E2C00000100000002 /* GSWrongBookViewController.h */,
 				BB01000E2C00000100000001 /* GSWrongBookViewController.mm */,
+				BB0100212C00000100000002 /* GSPerimeterLessonViewController.h */,
+				BB0100212C00000100000001 /* GSPerimeterLessonViewController.mm */,
 				BB01000F2C00000100000002 /* GSQuestionSelectViewController.h */,
 				BB01000F2C00000100000001 /* GSQuestionSelectViewController.mm */,
 				BB0100102C00000100000002 /* GSRecordDialogViewController.h */,
@@ -294,6 +299,7 @@
 				AA01000C2C00000100000001 /* GSCropOverlayView.mm in Sources */,
 				AA01000D2C00000100000001 /* GSLoginViewController.mm in Sources */,
 				AA01000E2C00000100000001 /* GSWrongBookViewController.mm in Sources */,
+				AA0100212C00000100000001 /* GSPerimeterLessonViewController.mm in Sources */,
 				AA01000F2C00000100000001 /* GSQuestionSelectViewController.mm in Sources */,
 				AA0100102C00000100000001 /* GSRecordDialogViewController.mm in Sources */,
 				AA0100112C00000100000001 /* GSSimilarQuestionsViewController.mm in Sources */,

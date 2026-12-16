@@ -27,6 +27,11 @@ static BOOL GSHandleUnauthorized(NSHTTPURLResponse *response) {
     return YES;
 }
 
+static BOOL GSValidPerimeterId(NSString *identifier) {
+    return identifier.length > 0 && identifier.length <= 128
+        && [identifier rangeOfString:@"^[A-Za-z0-9_-]+$" options:NSRegularExpressionSearch].location != NSNotFound;
+}
+
 @implementation GSAPIClient {
     NSURLSession *_session;
 }
@@ -482,6 +487,57 @@ static BOOL GSHandleUnauthorized(NSHTTPURLResponse *response) {
             if (completion) completion(ok, ok ? nil : GSAPIErrorMessage(data, httpResp, error));
         });
     }] resume];
+}
+
+- (void)requestPerimeterQuestion:(NSString *)questionId lesson:(NSString *)lessonId action:(NSString *)action
+                            body:(NSDictionary *)body completion:(GSPerimeterResultCompletion)completion {
+    if (!GSValidPerimeterId(questionId) || (action && !GSValidPerimeterId(lessonId))) {
+        GSCompleteOnMain(^{ completion(nil, @"讲解标识无效。"); });
+        return;
+    }
+    NSString *base = [GSCacheManager sharedManager].backendHost;
+    NSString *path = action ? [NSString stringWithFormat:@"/api/wrong-questions/%@/dynamic-explanations/%@/%@", questionId, lessonId, action]
+        : [NSString stringWithFormat:@"/api/wrong-questions/%@/perimeter-lessons", questionId];
+    NSURL *url = [NSURL URLWithString:[base stringByAppendingString:path]];
+    if (!url.host.length) {
+        GSCompleteOnMain(^{ completion(nil, @"训考系统地址无效。"); });
+        return;
+    }
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:30];
+    request.HTTPMethod = action ? @"POST" : @"GET";
+    if (action) {
+        [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+        request.HTTPBody = [NSJSONSerialization dataWithJSONObject:body ?: @{} options:0 error:nil];
+    }
+    [[_session dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSHTTPURLResponse *http = (NSHTTPURLResponse *)response;
+        if (GSHandleUnauthorized(http)) {
+            GSCompleteOnMain(^{ completion(nil, @"登录会话已失效，请重新登录"); });
+            return;
+        }
+        if (error || http.statusCode < 200 || http.statusCode >= 300) {
+            NSString *message = !action && http.statusCode == 404 ? @"本题暂无可用的分步图解。" : GSAPIErrorMessage(data, http, error);
+            GSCompleteOnMain(^{ completion(nil, message); });
+            return;
+        }
+        id parsed = [NSJSONSerialization JSONObjectWithData:data ?: [NSData data] options:0 error:nil];
+        NSDictionary *payload = [parsed isKindOfClass:NSDictionary.class] ? parsed : nil;
+        GSCompleteOnMain(^{ completion(payload, payload ? nil : @"讲解响应格式异常。"); });
+    }] resume];
+}
+
+- (void)fetchPerimeterLessonsForQuestion:(NSString *)questionId completion:(GSPerimeterResultCompletion)completion {
+    [self requestPerimeterQuestion:questionId lesson:nil action:nil body:nil completion:completion];
+}
+
+- (void)viewPerimeterLesson:(NSString *)lessonId question:(NSString *)questionId completion:(GSPerimeterResultCompletion)completion {
+    [self requestPerimeterQuestion:questionId lesson:lessonId action:@"view" body:nil completion:completion];
+}
+
+- (void)submitPerimeterRetest:(NSString *)lessonId question:(NSString *)questionId answer:(NSString *)answer
+                    reasoning:(NSString *)reasoning completion:(GSPerimeterResultCompletion)completion {
+    [self requestPerimeterQuestion:questionId lesson:lessonId action:@"retest"
+        body:@{ @"answerText":answer, @"reasoning":reasoning } completion:completion];
 }
 
 - (void)fetchSimilarQuestionsForSubject:(NSString *)subject
