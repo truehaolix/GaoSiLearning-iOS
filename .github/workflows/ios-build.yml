@@ -20,7 +20,9 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
 
       - name: Build Archive
+        shell: bash
         run: |
+          set -o pipefail
           mkdir -p build
           xcodebuild -project GaoSiLearning.xcodeproj \
                      -scheme GaoSiLearning \
@@ -30,7 +32,14 @@ jobs:
                      CODE_SIGN_IDENTITY="" \
                      CODE_SIGNING_REQUIRED=NO \
                      CODE_SIGNING_ALLOWED=NO \
-                     archive
+                     archive 2>&1 | tee build/archive.log || {
+            archive_status=$?
+            while IFS= read -r line; do
+              line=${line//%/%25}
+              printf '::error::%s\n' "${line//$'\r'/%0D}"
+            done < <(awk '/(^|[[:space:]])error:|ARCHIVE FAILED/ { print; if (++count == 12) exit }' build/archive.log)
+            exit "$archive_status"
+          }
 
       - name: Package IPA
         run: |
