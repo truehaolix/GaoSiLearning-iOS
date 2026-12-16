@@ -10,7 +10,6 @@ final class PerimeterUITests: XCTestCase {
     func testPublishedLessonRetestFeedbackAndWithdrawal() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-gs_backend_host", origin]
         app.launch()
         let phone = app.textFields["请输入培训系统手机号"]
         XCTAssertTrue(phone.waitForExistence(timeout: 20))

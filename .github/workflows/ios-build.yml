@@ -19,6 +19,39 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
+      - name: Set iOS archive configuration
+        env:
+          GAOSI_REPOSITORY_API_BASE_URL: ${{ vars.GAOSI_API_BASE_URL }}
+          GAOSI_REPOSITORY_REQUIRE_HTTPS: ${{ vars.GAOSI_REQUIRE_HTTPS }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from datetime import datetime, timezone
+          from urllib.parse import urlsplit
+
+          acceptance = os.environ["GITHUB_REF"] == "refs/heads/codex/ios-perimeter-acceptance"
+          fallback = "http://112.46.82.154:4174"
+          address = fallback if acceptance else (os.environ["GAOSI_REPOSITORY_API_BASE_URL"].strip() or fallback)
+          try:
+              parsed = urlsplit(address)
+              valid = (parsed.scheme in {"http", "https"} and parsed.hostname
+                       and (parsed.port is None or 0 < parsed.port <= 65535)
+                       and parsed.username is None and parsed.password is None
+                       and "?" not in address and "#" not in address
+                       and not any(char.isspace() or ord(char) < 32 for char in address))
+          except ValueError:
+              valid = False
+          if not valid:
+              raise SystemExit("GAOSI_API_BASE_URL must be an HTTP(S) URL without credentials, query, or fragment.")
+          if not acceptance and os.environ["GAOSI_REPOSITORY_REQUIRE_HTTPS"].strip().lower() == "true" and parsed.scheme != "https":
+              raise SystemExit("GAOSI_REQUIRE_HTTPS requires an HTTPS backend.")
+          built_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"GAOSI_API_BASE_URL={address.rstrip('/')}\n")
+              env.write(f"GAOSI_BUILD_COMMIT={os.environ['GITHUB_SHA']}\n")
+              env.write(f"GAOSI_BUILT_AT_UTC={built_at}\n")
+          PY
+
       - name: Build Archive
         shell: bash
         run: |
@@ -32,6 +65,9 @@ jobs:
                      CODE_SIGN_IDENTITY="" \
                      CODE_SIGNING_REQUIRED=NO \
                      CODE_SIGNING_ALLOWED=NO \
+                     "GAOSI_API_BASE_URL=$GAOSI_API_BASE_URL" \
+                     "GAOSI_BUILD_COMMIT=$GAOSI_BUILD_COMMIT" \
+                     "GAOSI_BUILT_AT_UTC=$GAOSI_BUILT_AT_UTC" \
                      archive 2>&1 | tee build/archive.log || {
             archive_status=$?
             while IFS= read -r line; do
@@ -50,11 +86,45 @@ jobs:
           echo "IPA generated at $(pwd)/GaoSiLearning.ipa"
           ls -lh GaoSiLearning.ipa
 
+      - name: Verify the IPA configuration
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import plistlib
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          ipa = Path("build/GaoSiLearning.ipa")
+          bundle = "Payload/GaoSiLearning.app/"
+          with ZipFile(ipa) as archive:
+              info = plistlib.loads(archive.read(bundle + "Info.plist"))
+              provisioned = bundle + "embedded.mobileprovision" in archive.namelist()
+          expected = {"GAOSIAPIBaseURL": os.environ["GAOSI_API_BASE_URL"],
+                      "GAOSIBuildCommit": os.environ["GAOSI_BUILD_COMMIT"],
+                      "GAOSIBuiltAtUTC": os.environ["GAOSI_BUILT_AT_UTC"]}
+          if any(info.get(key) != value for key, value in expected.items()):
+              raise SystemExit("The IPA metadata differs from the archive configuration.")
+          if provisioned:
+              raise SystemExit("The unsigned archive contains a device provisioning profile.")
+          with ipa.open("rb") as stream:
+              digest = hashlib.file_digest(stream, "sha256").hexdigest()
+          report = dict(expected, bundleIdentifier=info["CFBundleIdentifier"],
+                        deviceProvisioningProfile=provisioned, sha256=digest)
+          result = json.dumps(report, indent=2)
+          Path("build/ipa-configuration.json").write_text(result + "\n", encoding="utf-8")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("IPA configuration verified.\n\n```json\n" + result + "\n```\n")
+          PY
+
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
           name: GaoSiLearning-iOS-IPA-${{ github.sha }}
-          path: build/GaoSiLearning.ipa
+          path: |
+            build/GaoSiLearning.ipa
+            build/ipa-configuration.json
           if-no-files-found: error
 
   perimeter-simulator:
@@ -73,6 +143,7 @@ jobs:
           mkdir -p build
           xcodebuild -project GaoSiLearning.xcodeproj -scheme PerimeterAcceptance \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/build/simulator" \
+            GAOSI_API_BASE_URL=http://127.0.0.1:48194 \
             build-for-testing 2>&1 | tee build/perimeter-build.log || {
             build_status=$?
             while IFS= read -r line; do
