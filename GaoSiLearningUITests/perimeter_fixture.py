@@ -8,11 +8,13 @@ LESSON = QUESTION + "/dynamic-explanations/synthetic-lesson"
 STEM = "花坛长八米，宽三米。围一圈需要多少米？"
 ANSWER = "22"
 REASON = "Two long and two short sides"
+PAUSED = "这道错题有一轮复测待完成，提交后可以回看分步讲解。"
 
 
 class Fixture(BaseHTTPRequestHandler):
     stage = "unpublished"
     views = 0
+    paused_opens = 0
     submissions = 0
 
     def log_message(self, format, *args):
@@ -30,6 +32,15 @@ class Fixture(BaseHTTPRequestHandler):
 
     def lesson(self):
         retest = {"availableOn": "2099-01-01"} if self.stage == "delayed" else {"stem": STEM}
+        if self.stage == "ready":
+            return {
+                "id": "synthetic-lesson",
+                "title": "独立复测 · 花坛围绳",
+                "canvas": {"width": 800, "height": 450},
+                "frames": [{"caption": PAUSED, "shapes": []}],
+                "reviewPaused": True,
+                "retest": retest,
+            }
         if self.stage in {"submitted", "reviewed"}:
             retest["attempt"] = {"answerText": ANSWER, "reasoning": REASON}
         if self.stage == "reviewed":
@@ -50,7 +61,9 @@ class Fixture(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/__fixture":
-            return self.reply({"views": self.views, "submissions": self.submissions})
+            return self.reply({
+                "views": self.views, "pausedOpens": self.paused_opens, "submissions": self.submissions,
+            })
         if self.headers.get("Cookie") != "session=synthetic-fixture":
             return self.reply({"error": "缺少合成会话"}, 401)
         if path == "/api/students":
@@ -84,8 +97,11 @@ class Fixture(BaseHTTPRequestHandler):
         if self.headers.get("Cookie") != "session=synthetic-fixture":
             return self.reply({"error": "缺少合成会话"}, 401)
         if path == LESSON + "/view" and self.stage not in {"unpublished", "withdrawn"}:
+            if self.stage == "ready":
+                type(self).paused_opens += 1
+                return self.reply({"openedAt": None, "reviewPaused": True})
             type(self).views += 1
-            return self.reply({"lesson": self.lesson()})
+            return self.reply({"openedAt": "2026-12-16T00:00:00.000Z"})
         if path == LESSON + "/retest" and self.stage == "ready" and body == {"answerText": ANSWER, "reasoning": REASON}:
             type(self).submissions += 1
             type(self).stage = "submitted"

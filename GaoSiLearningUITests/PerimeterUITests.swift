@@ -32,9 +32,10 @@ final class PerimeterUITests: XCTestCase {
         try stage("ready")
         back(in: app)
         openLesson(in: app)
-        XCTAssertTrue(app.staticTexts["第 1 / 2 步"].waitForExistence(timeout: 10))
-        app.buttons["下一步"].tap()
-        XCTAssertTrue(app.staticTexts["围一圈回到起点。"].exists)
+        XCTAssertTrue(app.staticTexts["第 1 / 1 步"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["这道错题有一轮复测待完成，提交后可以回看分步讲解。"].exists)
+        XCTAssertFalse(app.staticTexts["从一个角出发。"].exists)
+        XCTAssertFalse(app.staticTexts["围一圈回到起点。"].exists)
         XCTAssertFalse(app.buttons["下一步"].isEnabled)
         XCTAssertTrue(app.staticTexts[stem].exists)
         let answer = app.textViews["我的答案"]
@@ -57,13 +58,17 @@ final class PerimeterUITests: XCTestCase {
         let feedback = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "老师复核：能独立解释")).firstMatch
         XCTAssertTrue(feedback.waitForExistence(timeout: 10))
         XCTAssertTrue(feedback.label.contains("四条边均已计入。"))
+        XCTAssertTrue(app.staticTexts["第 1 / 2 步"].exists)
+        app.buttons["下一步"].tap()
+        XCTAssertTrue(app.staticTexts["围一圈回到起点。"].exists)
         try stage("withdrawn")
         back(in: app)
         openLesson(in: app)
         XCTAssertTrue(app.staticTexts[hidden].waitForExistence(timeout: 10))
         let evidence = try fixtureRequest("/__fixture", method: "GET")
         XCTAssertEqual(evidence["submissions"] as? Int, 1)
-        XCTAssertEqual(evidence["views"] as? Int, 3)
+        XCTAssertEqual(evidence["pausedOpens"] as? Int, 1)
+        XCTAssertEqual(evidence["views"] as? Int, 2)
     }
 
     private func openLesson(in app: XCUIApplication) {
