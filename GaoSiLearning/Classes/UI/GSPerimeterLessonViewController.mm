@@ -174,7 +174,7 @@ static UIColor *GSDrawingColor(NSString *text) {
     if (self.loading) return;
     self.loading = YES;
     [self showStatus:@"正在读取老师发布的图解…" retry:NO];
-    __weak typeof(self) weakSelf = self;
+    __weak GSPerimeterLessonViewController *weakSelf = self;
     [[GSAPIClient sharedClient] fetchPerimeterLessonsForQuestion:self.questionId completion:^(NSDictionary *result, NSString *error) {
         GSPerimeterLessonViewController *controller = weakSelf;
         if (!controller) return;
@@ -193,7 +193,7 @@ static UIColor *GSDrawingColor(NSString *text) {
     }
     self.loading = YES;
     [self showStatus:@"正在打开图解…" retry:NO];
-    __weak typeof(self) weakSelf = self;
+    __weak GSPerimeterLessonViewController *weakSelf = self;
     [[GSAPIClient sharedClient] viewPerimeterLesson:GSText(lesson[@"id"]) question:self.questionId completion:^(NSDictionary *result, NSString *error) {
         GSPerimeterLessonViewController *controller = weakSelf;
         if (!controller) return;
@@ -310,7 +310,7 @@ static UIColor *GSDrawingColor(NSString *text) {
     button.enabled = NO;
     self.feedback.text = @"正在提交…";
     [self.view endEditing:YES];
-    __weak typeof(self) weakSelf = self;
+    __weak GSPerimeterLessonViewController *weakSelf = self;
     [[GSAPIClient sharedClient] submitPerimeterRetest:GSText(self.lesson[@"id"]) question:self.questionId answer:answer reasoning:reason completion:^(NSDictionary *result, NSString *error) {
         GSPerimeterLessonViewController *controller = weakSelf;
         if (!controller) return;
